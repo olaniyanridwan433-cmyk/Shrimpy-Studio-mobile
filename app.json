@@ -6,6 +6,11 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "extra": {
+      "eas": {
+        "projectId": "d671ee2c-9e61-40c8-a3e4-29cb8847bf4e"
+      }
+    },
     "plugins": [
       "expo-router",
       [
