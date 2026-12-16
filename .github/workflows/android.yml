@@ -27,11 +27,20 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Setup Expo EAS
+      - name: Install EAS CLI
+        run: npm install --global eas-cli
+
+      - name: Setup Expo authentication
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Initialize EAS project
+        run: eas init --id d671ee2c-9e61-40c8-a3e4-29cb8847bf4e --non-interactive
+
+      - name: Verify EAS project
+        run: eas project:info
 
       - name: Validate Expo configuration
         run: npx expo config --type public
@@ -44,7 +53,7 @@ jobs:
             --non-interactive \
             --wait
 
-      - name: Get latest APK URL
+      - name: Get APK URL
         id: apk
         run: |
           BUILD_URL=$(eas build:list \
