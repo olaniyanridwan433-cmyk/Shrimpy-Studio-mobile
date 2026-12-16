@@ -1,0 +1,39 @@
+{
+  "name": "shrimpy-studio-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "lint:syntax": "node scripts/check-syntax.js",
+    "test": "node --no-warnings --test tests/token.test.mjs && node scripts/test-character.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "expo": "~58.0.14",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "@expo/vector-icons": "^15.0.2",
+    "expo-constants": "~58.0.12",
+    "expo-image": "~58.0.15",
+    "expo-image-manipulator": "~58.0.3",
+    "expo-image-picker": "~58.0.2",
+    "expo-linear-gradient": "~58.0.0",
+    "expo-linking": "~58.0.13",
+    "expo-router": "~58.0.23",
+    "expo-secure-store": "~58.0.2",
+    "expo-sharing": "~58.0.4",
+    "expo-splash-screen": "~58.0.10",
+    "expo-status-bar": "~58.0.3",
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-screens": "~4.30.0",
+    "react-native-svg": "15.16.0",
+    "react-native-view-shot": "5.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

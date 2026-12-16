@@ -1,0 +1,126 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Avatar from './Avatar';
+import Button from './Button';
+import Chip from './Chip';
+import { ErrorView, EmptyView, LoadingView } from './StateViews';
+import { ArtworkTile, CharacterTile } from './Tiles';
+import { colors, fontSizes, fontWeights, spacing } from '../theme';
+import { compactNumber, formatDate } from '../utils/format';
+
+const GAP = spacing.md;
+
+function Stat({ label, value }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+// Shared by the Profile tab (own=true) and user/[id]. `artworks` and `characters` are usePaged results.
+export default function ProfileView({ user, stats, own = false, artworks, characters, onOpenArtwork, onOpenCharacter, onEdit, onSettings }) {
+  const { width } = useWindowDimensions();
+  const size = Math.floor((width - spacing.lg * 2 - GAP) / 2);
+  const [tab, setTab] = useState('art');
+  const list = tab === 'art' ? artworks : characters;
+
+  const refresh = useCallback(() => {
+    artworks.refresh();
+    characters.refresh();
+  }, [artworks, characters]);
+
+  const renderItem = useCallback(
+    ({ item }) =>
+      tab === 'art' ? (
+        <ArtworkTile item={item} size={size} onPress={onOpenArtwork} showCreator={false} />
+      ) : (
+        <CharacterTile item={item} size={size} onPress={onOpenCharacter} showCreator={false} />
+      ),
+    [tab, size, onOpenArtwork, onOpenCharacter]
+  );
+
+  const header = useMemo(
+    () => (
+      <View style={styles.header}>
+        <Avatar name={user.username} uri={user.avatarUrl} size={96} />
+        <Text style={styles.name}>{user.username}</Text>
+        <Text style={styles.handle}>@{user.username}</Text>
+        {user.bio ? <Text style={styles.bio}>{user.bio}</Text> : null}
+        <Text style={styles.joined}>Joined {formatDate(user.createdAt)}</Text>
+
+        <View style={styles.stats}>
+          <Stat label="Artworks" value={compactNumber(artworks.total)} />
+          <Stat label="Characters" value={compactNumber(characters.total)} />
+          <Stat label="Likes received" value={compactNumber(stats ? stats.likesReceived : 0)} />
+        </View>
+
+        {own ? (
+          <View style={styles.actions}>
+            <Button title="Edit profile" onPress={onEdit} style={styles.actionBtn} />
+            <Button title="Settings" variant="secondary" onPress={onSettings} style={styles.actionBtn} />
+          </View>
+        ) : null}
+
+        <View style={styles.tabs}>
+          <Chip label={own ? 'My Gallery' : 'Artwork'} selected={tab === 'art'} onPress={() => setTab('art')} />
+          <Chip label={own ? 'My Characters' : 'Characters'} selected={tab === 'char'} onPress={() => setTab('char')} />
+        </View>
+      </View>
+    ),
+    [user, stats, own, artworks.total, characters.total, tab, onEdit, onSettings]
+  );
+
+  let empty = null;
+  if (list.loading) empty = <LoadingView />;
+  else if (list.error) empty = <ErrorView message={list.error.message} onRetry={list.reload} />;
+  else {
+    empty = (
+      <EmptyView
+        title={tab === 'art' ? 'No artwork yet' : 'No characters yet'}
+        message={own ? (tab === 'art' ? 'Join a challenge and upload your first piece.' : 'Open the Create tab to make your first character.') : undefined}
+      />
+    );
+  }
+
+  return (
+    <FlatList
+      key={tab}
+      data={list.items}
+      keyExtractor={(i) => i.id}
+      numColumns={2}
+      columnWrapperStyle={styles.row}
+      renderItem={renderItem}
+      ListHeaderComponent={header}
+      ListEmptyComponent={empty}
+      ListFooterComponent={list.loadingMore ? <ActivityIndicator color={colors.primary} style={styles.footer} /> : <View style={styles.footer} />}
+      onEndReached={list.loadMore}
+      onEndReachedThreshold={0.4}
+      refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={refresh} colors={[colors.primary]} />}
+      contentContainerStyle={styles.content}
+      initialNumToRender={6}
+      maxToRenderPerBatch={6}
+      windowSize={5}
+      removeClippedSubviews
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  row: { gap: GAP, marginBottom: GAP },
+  header: { alignItems: 'center', paddingTop: spacing.lg, paddingBottom: spacing.md },
+  name: { fontSize: fontSizes.xl, fontWeight: fontWeights.heavy, color: colors.text, marginTop: spacing.md },
+  handle: { fontSize: fontSizes.sm, color: colors.textMuted },
+  bio: { fontSize: fontSizes.md, color: colors.text, textAlign: 'center', marginTop: spacing.sm, paddingHorizontal: spacing.lg },
+  joined: { fontSize: fontSizes.xs, color: colors.textMuted, marginTop: spacing.xs },
+  stats: { flexDirection: 'row', alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: 18, paddingVertical: spacing.md, marginTop: spacing.lg },
+  stat: { flex: 1, alignItems: 'center' },
+  statValue: { fontSize: fontSizes.lg, fontWeight: fontWeights.heavy, color: colors.primary },
+  statLabel: { fontSize: fontSizes.xs, color: colors.textMuted, marginTop: 2 },
+  actions: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch', marginTop: spacing.md },
+  actionBtn: { flex: 1 },
+  tabs: { flexDirection: 'row', alignSelf: 'flex-start', marginTop: spacing.lg, marginBottom: spacing.sm },
+  footer: { height: spacing.xl, marginTop: spacing.md },
+});

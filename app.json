@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Shrimpy Studio",
+    "slug": "shrimpy-studio",
+    "scheme": "shrimpystudio",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#4C1D95"
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Shrimpy Studio needs your photos so you can upload artwork to challenges."
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.shrimpystudio.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#4C1D95"
+      }
+    },
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
