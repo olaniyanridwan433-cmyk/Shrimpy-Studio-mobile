@@ -16,7 +16,7 @@ export default function About() {
         <Text style={styles.version}>Version {version}</Text>
       </View>
       <Text style={styles.p}>
-        Shrimpy Studio is a community for artists. Join challenges from Shrimpy, share your artwork, build characters and discover what other creators are making.
+        Shrimpy Studio is a community for artists. Join challenges from Shrimpy, share your artwork, learn from community tutorials and discover what other creators are making.
       </Text>
     </StackScreen>
   );

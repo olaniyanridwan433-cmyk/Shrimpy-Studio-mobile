@@ -12,7 +12,7 @@ export default function Privacy() {
   function confirmDelete() {
     Alert.alert(
       'Delete your account?',
-      'This permanently removes your profile, artwork, characters and comments. This cannot be undone.',
+      'This permanently removes your profile, artwork, tutorials and comments. This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -45,7 +45,7 @@ export default function Privacy() {
       </View>
       <View style={styles.card}>
         <Text style={styles.h}>What others see</Text>
-        <Text style={styles.p}>Your username, photo, bio, artwork and public characters are visible to the community. Your email is never shown to other users.</Text>
+        <Text style={styles.p}>Your username, photo, bio, artwork and published tutorials are visible to the community. Your email is never shown to other users.</Text>
       </View>
       <View style={styles.card}>
         <Text style={styles.h}>Delete account</Text>

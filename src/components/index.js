@@ -10,7 +10,7 @@ export { default as StackScreen, ScreenHeader } from './StackScreen';
 export { default as SectionHeader } from './SectionHeader';
 export { default as ChallengeCard } from './ChallengeCard';
 export { default as ProfileView } from './ProfileView';
-export { ArtworkTile, CharacterTile } from './Tiles';
+export { ArtworkTile } from './Tiles';
 export { LoadingView, ErrorView, EmptyView } from './StateViews';
 export { default as Logo } from './Logo';
 export { default as HostCard } from './HostCard';

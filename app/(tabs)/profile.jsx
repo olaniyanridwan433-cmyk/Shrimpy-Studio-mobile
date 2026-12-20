@@ -11,11 +11,11 @@ export default function Profile() {
   const router = useRouter();
   const { user } = useAuth();
   const artworks = usePaged('/me/submissions', undefined, { limit: 20 });
-  const characters = usePaged('/me/characters', undefined, { limit: 20 });
+  const tutorials = usePaged('/me/tutorials', undefined, { limit: 10 });
   const me = useFetch(user ? `/users/${user.id}` : null);
 
   const openArtwork = useCallback((a) => router.push(`/artwork/${a.id}`), [router]);
-  const openCharacter = useCallback((c) => router.push(`/character/${c.id}`), [router]);
+  const openTutorial = useCallback((t) => router.push(`/tutorial/${t.id}`), [router]);
   const edit = useCallback(() => router.push('/settings/edit-profile'), [router]);
   const settings = useCallback(() => router.push('/settings'), [router]);
 
@@ -27,9 +27,9 @@ export default function Profile() {
           user={user}
           stats={me.data ? me.data.stats : null}
           artworks={artworks}
-          characters={characters}
+          tutorials={tutorials}
           onOpenArtwork={openArtwork}
-          onOpenCharacter={openCharacter}
+          onOpenTutorial={openTutorial}
           onEdit={edit}
           onSettings={settings}
         />

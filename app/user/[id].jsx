@@ -9,10 +9,10 @@ export default function UserProfile() {
   const router = useRouter();
   const info = useFetch(`/users/${id}`);
   const artworks = usePaged('/submissions', { userId: id }, { limit: 20 });
-  const characters = usePaged('/characters', { userId: id }, { limit: 20 });
+  const tutorials = usePaged('/tutorials', { userId: id }, { limit: 10 });
 
   const openArtwork = useCallback((a) => router.push(`/artwork/${a.id}`), [router]);
-  const openCharacter = useCallback((c) => router.push(`/character/${c.id}`), [router]);
+  const openTutorial = useCallback((t) => router.push(`/tutorial/${t.id}`), [router]);
 
   if (info.loading) return <StackScreen title="Artist" scroll={false}><LoadingView /></StackScreen>;
   if (!info.data) {
@@ -28,9 +28,9 @@ export default function UserProfile() {
         user={info.data.user}
         stats={info.data.stats}
         artworks={artworks}
-        characters={characters}
+        tutorials={tutorials}
         onOpenArtwork={openArtwork}
-        onOpenCharacter={openCharacter}
+        onOpenTutorial={openTutorial}
       />
     </StackScreen>
   );

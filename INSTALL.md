@@ -39,11 +39,11 @@ SDK 58 needs the matching Expo Go (it was announced as arriving a few weeks afte
 
 ```bash
 npm run lint:syntax   # parses every .js/.jsx file
-npm test              # JWT helper tests and character config tests
+npm test              # JWT helper tests
 ```
 
 ## Notes
 
 - The login token is stored with expo-secure-store only (never AsyncStorage).
 - Uploads are resized to 1600 px wide JPEG (quality 0.8) on the phone before sending.
-- The character creator works offline; saving, sharing and remixing need a connection.
+- Community Tutorials follow the phone's light/dark setting. Images are resized on the phone and uploaded one at a time with progress.

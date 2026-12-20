@@ -4,7 +4,8 @@ import Avatar from './Avatar';
 import Button from './Button';
 import Chip from './Chip';
 import { ErrorView, EmptyView, LoadingView } from './StateViews';
-import { ArtworkTile, CharacterTile } from './Tiles';
+import { ArtworkTile } from './Tiles';
+import TutorialCard from '../tutorials/TutorialCard';
 import { colors, fontSizes, fontWeights, spacing } from '../theme';
 import { compactNumber, formatDate } from '../utils/format';
 
@@ -19,26 +20,26 @@ function Stat({ label, value }) {
   );
 }
 
-// Shared by the Profile tab (own=true) and user/[id]. `artworks` and `characters` are usePaged results.
-export default function ProfileView({ user, stats, own = false, artworks, characters, onOpenArtwork, onOpenCharacter, onEdit, onSettings }) {
+// Shared by the Profile tab (own=true) and user/[id]. `artworks` and `tutorials` are usePaged results.
+export default function ProfileView({ user, stats, own = false, artworks, tutorials, onOpenArtwork, onOpenTutorial, onEdit, onSettings }) {
   const { width } = useWindowDimensions();
   const size = Math.floor((width - spacing.lg * 2 - GAP) / 2);
   const [tab, setTab] = useState('art');
-  const list = tab === 'art' ? artworks : characters;
+  const list = tab === 'art' ? artworks : tutorials;
 
   const refresh = useCallback(() => {
     artworks.refresh();
-    characters.refresh();
-  }, [artworks, characters]);
+    tutorials.refresh();
+  }, [artworks, tutorials]);
 
   const renderItem = useCallback(
     ({ item }) =>
       tab === 'art' ? (
         <ArtworkTile item={item} size={size} onPress={onOpenArtwork} showCreator={false} />
       ) : (
-        <CharacterTile item={item} size={size} onPress={onOpenCharacter} showCreator={false} />
+        <TutorialCard item={item} onPress={onOpenTutorial} forceLight />
       ),
-    [tab, size, onOpenArtwork, onOpenCharacter]
+    [tab, size, onOpenArtwork, onOpenTutorial]
   );
 
   const header = useMemo(
@@ -52,7 +53,7 @@ export default function ProfileView({ user, stats, own = false, artworks, charac
 
         <View style={styles.stats}>
           <Stat label="Artworks" value={compactNumber(artworks.total)} />
-          <Stat label="Characters" value={compactNumber(characters.total)} />
+          <Stat label="Tutorials" value={compactNumber(stats ? stats.tutorials : 0)} />
           <Stat label="Likes received" value={compactNumber(stats ? stats.likesReceived : 0)} />
         </View>
 
@@ -65,11 +66,11 @@ export default function ProfileView({ user, stats, own = false, artworks, charac
 
         <View style={styles.tabs}>
           <Chip label={own ? 'My Gallery' : 'Artwork'} selected={tab === 'art'} onPress={() => setTab('art')} />
-          <Chip label={own ? 'My Characters' : 'Characters'} selected={tab === 'char'} onPress={() => setTab('char')} />
+          <Chip label={own ? 'My Tutorials' : 'Tutorials'} selected={tab === 'tut'} onPress={() => setTab('tut')} />
         </View>
       </View>
     ),
-    [user, stats, own, artworks.total, characters.total, tab, onEdit, onSettings]
+    [user, stats, own, artworks.total, tab, onEdit, onSettings]
   );
 
   let empty = null;
@@ -78,8 +79,8 @@ export default function ProfileView({ user, stats, own = false, artworks, charac
   else {
     empty = (
       <EmptyView
-        title={tab === 'art' ? 'No artwork yet' : 'No characters yet'}
-        message={own ? (tab === 'art' ? 'Join a challenge and upload your first piece.' : 'Open the Create tab to make your first character.') : undefined}
+        title={tab === 'art' ? 'No artwork yet' : 'No tutorials yet'}
+        message={own ? (tab === 'art' ? 'Join a challenge and upload your first piece.' : 'Open the Tutorials tab to share your first tutorial.') : undefined}
       />
     );
   }
@@ -89,8 +90,8 @@ export default function ProfileView({ user, stats, own = false, artworks, charac
       key={tab}
       data={list.items}
       keyExtractor={(i) => i.id}
-      numColumns={2}
-      columnWrapperStyle={styles.row}
+      numColumns={tab === 'art' ? 2 : 1}
+      columnWrapperStyle={tab === 'art' ? styles.row : undefined}
       renderItem={renderItem}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}

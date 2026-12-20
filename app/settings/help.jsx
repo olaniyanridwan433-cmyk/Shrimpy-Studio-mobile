@@ -8,7 +8,7 @@ const FAQ = [
   ['I did not get my code', 'Check your spam folder, then use "Resend code" on the code screen after the countdown.'],
   ['How do I join a challenge?', 'Open a challenge and tap Upload Artwork. The button only appears while the challenge is accepting submissions.'],
   ['Why can I not upload any more?', 'Each challenge has a limit on how many pieces one artist can submit.'],
-  ['Where is my character saved?', 'Open the Profile tab and choose My Characters.'],
+  ['How do I share a tutorial?', 'Open the Tutorials tab and tap New tutorial. Save it as a draft, preview it, then publish when it is ready.'],
 ];
 
 export default function Help() {

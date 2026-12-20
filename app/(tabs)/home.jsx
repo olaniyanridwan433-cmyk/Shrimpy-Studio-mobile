@@ -126,7 +126,7 @@ export default function Home() {
         <View style={styles.highlights}>
           <Highlight icon="people" value={h.artists} label="Artists" />
           <Highlight icon="images" value={h.artworks} label="Artworks" />
-          <Highlight icon="color-palette" value={h.characters} label="Characters" />
+          <Highlight icon="school" value={h.tutorials} label="Tutorials" />
         </View>
         {h.latestWinner ? (
           <Card onPress={() => openArtwork(h.latestWinner)} style={styles.winner}>

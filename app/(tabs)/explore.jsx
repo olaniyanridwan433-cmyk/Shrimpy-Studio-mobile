@@ -3,13 +3,12 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, useWindo
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { usePaged } from '../../src/api';
-import { ArtworkTile, CharacterTile, Chip, EmptyView, ErrorView, LoadingView } from '../../src/components';
+import { ArtworkTile, Chip, EmptyView, ErrorView, LoadingView } from '../../src/components';
 import { colors, fontSizes, fontWeights, spacing } from '../../src/theme';
 
 const GAP = spacing.md;
 const FILTERS = [
   { key: 'all', label: 'All' },
-  { key: 'characters', label: 'Characters' },
   { key: 'featured', label: 'Featured' },
 ];
 
@@ -19,20 +18,18 @@ export default function Explore() {
   const size = Math.floor((width - spacing.lg * 2 - GAP) / 2);
   const [filter, setFilter] = useState('all');
 
-  const isChars = filter === 'characters';
-  const list = usePaged(isChars ? '/characters' : '/submissions', filter === 'featured' ? { featured: 'true' } : undefined, { limit: 20 });
+  const list = usePaged('/submissions', filter === 'featured' ? { featured: 'true' } : undefined, { limit: 20 });
 
   const openArt = useCallback((a) => router.push(`/artwork/${a.id}`), [router]);
-  const openChar = useCallback((c) => router.push(`/character/${c.id}`), [router]);
   const renderItem = useCallback(
-    ({ item }) => (isChars ? <CharacterTile item={item} size={size} onPress={openChar} /> : <ArtworkTile item={item} size={size} onPress={openArt} />),
-    [isChars, size, openArt, openChar]
+    ({ item }) => <ArtworkTile item={item} size={size} onPress={openArt} />,
+    [size, openArt]
   );
 
   let empty;
   if (list.loading) empty = <LoadingView />;
   else if (list.error) empty = <ErrorView message={list.error.message} onRetry={list.reload} />;
-  else empty = <EmptyView title="Nothing here yet" message={isChars ? 'Public characters will appear here.' : 'Artwork from challenges will appear here.'} />;
+  else empty = <EmptyView title="Nothing here yet" message="Artwork from challenges will appear here." />;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>

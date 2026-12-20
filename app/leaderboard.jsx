@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useFetch } from '../src/api';
-import { Avatar, Card, Chip, EmptyView, ErrorView, Img, LoadingView, SectionHeader, StackScreen } from '../src/components';
+import { Avatar, Card, EmptyView, ErrorView, Img, LoadingView, SectionHeader, StackScreen } from '../src/components';
 import { colors, fontSizes, fontWeights, spacing } from '../src/theme';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -13,14 +13,13 @@ function Rank({ n }) {
 
 export default function Leaderboard() {
   const router = useRouter();
-  const [type, setType] = useState('artists');
-  const lb = useFetch('/leaderboard', { type });
+  const lb = useFetch('/leaderboard', { type: 'artists' });
   const d = lb.data;
 
   let body;
   if (lb.loading) body = <LoadingView />;
   else if (!d) body = <ErrorView message={lb.error ? lb.error.message : 'Could not load.'} onRetry={lb.reload} />;
-  else if (type === 'artists') {
+  else {
     body = (
       <>
         {d.items.length ? d.items.map((r) => (
@@ -50,27 +49,11 @@ export default function Leaderboard() {
         ) : null}
       </>
     );
-  } else {
-    body = d.items.length ? d.items.map((r) => (
-      <Card key={r.character.id} onPress={() => router.push(`/character/${r.character.id}`)} style={styles.row}>
-        <Rank n={r.rank} />
-        <Img uri={r.character.imageUrl} style={styles.thumb} />
-        <View style={styles.rowText}>
-          <Text style={styles.rowName} numberOfLines={1}>{r.character.name}</Text>
-          <Text style={styles.rowSub}>@{r.character.creator.username}</Text>
-        </View>
-        <Text style={styles.score}>{r.score}</Text>
-      </Card>
-    )) : <EmptyView title="No characters ranked yet" message="Public characters appear here." />;
   }
 
   return (
     <StackScreen title="Featured artists" scroll={false}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={lb.refreshing} onRefresh={lb.refresh} colors={[colors.primary]} />}>
-        <View style={styles.chips}>
-          <Chip label="Artists" selected={type === 'artists'} onPress={() => setType('artists')} />
-          <Chip label="Characters" selected={type === 'characters'} onPress={() => setType('characters')} />
-        </View>
         {body}
       </ScrollView>
     </StackScreen>
@@ -79,7 +62,6 @@ export default function Leaderboard() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  chips: { flexDirection: 'row', marginBottom: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
   rank: { width: 30, textAlign: 'center', fontSize: fontSizes.lg, fontWeight: fontWeights.heavy, color: colors.textMuted },
   rowText: { flex: 1 },

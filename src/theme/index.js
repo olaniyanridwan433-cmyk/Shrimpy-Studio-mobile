@@ -1,4 +1,6 @@
 // Shrimpy Studio design tokens. Every colour, size and shadow comes from here.
+import { useColorScheme } from 'react-native';
+
 export const colors = {
   primary: '#6D28D9',
   primaryDark: '#4C1D95',
@@ -63,3 +65,38 @@ export const challengeStatus = {
 
 export const theme = { colors, gradients, spacing, radii, fontSizes, fontWeights, shadows };
 export default theme;
+
+// ---- Light / dark for Community Tutorials ------------------------------------
+// The rest of the app keeps using the static `colors` above. Tutorial screens call useTheme(), which returns
+// the same tokens for light mode and a matching dark palette when the phone is set to dark.
+export const lightColors = { ...colors, onPrimary: '#FFFFFF' };
+export const darkColors = {
+  primary: '#A78BFA',
+  primaryDark: '#DDD6FE',
+  violet: '#8B5CF6',
+  lavender: '#3B2F66',
+  lavenderSoft: '#241E3D',
+  pink: '#F472B6',
+  pinkSoft: '#4A1D3A',
+  orange: '#FB923C',
+  background: '#12101F',
+  surface: '#1C1830',
+  text: '#F1EEFF',
+  textMuted: '#A29EC4',
+  border: '#332D52',
+  success: '#4ADE80',
+  successSoft: '#12351F',
+  warning: '#FBBF24',
+  warningSoft: '#3A2A0A',
+  danger: '#F87171',
+  dangerSoft: '#3F1717',
+  white: '#FFFFFF',
+  onPrimary: '#1E1B3A',
+};
+
+export function useTheme() {
+  const isDark = useColorScheme() === 'dark';
+  return isDark ? DARK_THEME : LIGHT_THEME;
+}
+const LIGHT_THEME = { isDark: false, colors: lightColors };
+const DARK_THEME = { isDark: true, colors: darkColors };

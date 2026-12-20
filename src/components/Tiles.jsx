@@ -36,33 +36,6 @@ function ArtworkTileBase({ item, size, onPress, showCreator = true }) {
 }
 export const ArtworkTile = React.memo(ArtworkTileBase);
 
-// Tile for a published or saved character. Uses the exported image when there is one.
-function CharacterTileBase({ item, size, onPress, showCreator = true }) {
-  return (
-    <Pressable
-      onPress={() => onPress(item)}
-      accessibilityRole="button"
-      accessibilityLabel={`Character ${item.name}`}
-      style={({ pressed }) => [styles.tile, { width: size }, pressed && styles.pressed]}
-    >
-      {item.imageUrl ? (
-        <Img uri={item.imageUrl} contentFit="cover" style={{ width: size, height: size }} />
-      ) : (
-        <View style={[styles.noImage, { width: size, height: size }]}>
-          <Ionicons name="person" size={size * 0.4} color={colors.violet} />
-          <Text style={styles.noImageText}>Not exported yet</Text>
-        </View>
-      )}
-      <View style={styles.caption}>
-        <Text style={styles.captionText} numberOfLines={1}>{item.name}</Text>
-        {item.visibility === 'private' ? <Ionicons name="lock-closed" size={12} color={colors.textMuted} /> : null}
-      </View>
-      {showCreator ? <Text style={styles.sub} numberOfLines={1}>@{item.creator.username}{item.remixOf ? ' · remix' : ''}</Text> : null}
-    </Pressable>
-  );
-}
-export const CharacterTile = React.memo(CharacterTileBase);
-
 const styles = StyleSheet.create({
   tile: { backgroundColor: colors.surface, borderRadius: radii.md, overflow: 'hidden', ...shadows.soft },
   pressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
