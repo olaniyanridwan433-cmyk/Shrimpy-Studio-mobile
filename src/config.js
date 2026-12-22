@@ -1,5 +1,5 @@
 // App-wide constants. Values that differ per machine come from EXPO_PUBLIC_* env vars (see .env.example).
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000').replace(/\/+$/, '');
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://shrimpy-studio-server.onrender.com').replace(/\/+$/, '');
 
 // Where the Help & support screen sends mail. Change this to the real inbox before release.
 export const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'support@shrimpystudio.app';
