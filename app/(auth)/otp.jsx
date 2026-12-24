@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthContext';
 import { Button, ScreenHeader } from '../../src/components';
-import { colors, fontSizes, fontWeights, radii, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, spacing, useStyles } from '../../src/theme';
 
 const LENGTH = 6;
 
@@ -17,6 +17,7 @@ const MESSAGES = {
 };
 
 export default function Otp() {
+  const { styles } = useStyles(makeStyles);
   const router = useRouter();
   const { email, resend } = useLocalSearchParams();
   const { requestOtp, verifyOtp } = useAuth();
@@ -136,7 +137,7 @@ export default function Otp() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   scroll: { padding: spacing.xl, alignItems: 'center' },
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: fontSizes.sm, color: colors.textMuted, marginTop: spacing.sm },
   email: { fontSize: fontSizes.md, fontWeight: fontWeights.bold, color: colors.primary, marginTop: 2, marginBottom: spacing.xl },
   boxes: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },
-  box: { width: 46, height: 58, borderRadius: radii.md, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 46, height: 58, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   boxActive: { borderColor: colors.violet },
   boxError: { borderColor: colors.danger },
   digit: { fontSize: fontSizes.xl, fontWeight: fontWeights.heavy, color: colors.text },

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { usePaged } from '../../src/api';
 import { ChallengeCard, Chip, EmptyView, ErrorView, LoadingView } from '../../src/components';
-import { colors, fontSizes, fontWeights, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../../src/theme';
 import { useNow } from '../../src/utils/format';
 
 // The server never lists drafts or archived challenges, so everything shown here is real and published.
@@ -16,6 +16,7 @@ const FILTERS = [
 ];
 
 export default function Challenges() {
+  const { colors, styles } = useStyles(makeStyles);
   const router = useRouter();
   const now = useNow(60000);
   const [filter, setFilter] = useState('active');
@@ -65,7 +66,7 @@ export default function Challenges() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   title: { fontSize: fontSizes.xl, fontWeight: fontWeights.heavy, color: colors.text, marginBottom: spacing.md },

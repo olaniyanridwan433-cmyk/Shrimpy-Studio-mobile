@@ -5,9 +5,10 @@ import { useRouter } from 'expo-router';
 import { usePaged, useFetch } from '../../src/api';
 import { useAuth } from '../../src/auth/AuthContext';
 import { ProfileView, LoadingView } from '../../src/components';
-import { colors } from '../../src/theme';
+import { useStyles } from '../../src/theme';
 
 export default function Profile() {
+  const { styles } = useStyles(makeStyles);
   const router = useRouter();
   const { user } = useAuth();
   const artworks = usePaged('/me/submissions', undefined, { limit: 20 });
@@ -17,6 +18,7 @@ export default function Profile() {
   const openArtwork = useCallback((a) => router.push(`/artwork/${a.id}`), [router]);
   const openTutorial = useCallback((t) => router.push(`/tutorial/${t.id}`), [router]);
   const edit = useCallback(() => router.push('/settings/edit-profile'), [router]);
+  const share = useCallback(() => router.push('/showcase/new'), [router]);
   const settings = useCallback(() => router.push('/settings'), [router]);
 
   return (
@@ -32,6 +34,7 @@ export default function Profile() {
           onOpenTutorial={openTutorial}
           onEdit={edit}
           onSettings={settings}
+          onShare={share}
         />
       ) : (
         <LoadingView />
@@ -40,4 +43,4 @@ export default function Profile() {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background } });
+const makeStyles = (colors, isDark) => StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background } });

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Img from '../components/Img';
 import Avatar from '../components/Avatar';
-import { fontSizes, fontWeights, lightColors, radii, shadows, spacing, useTheme } from '../theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useTheme } from '../theme';
 
 const make = (c, isDark) =>
   StyleSheet.create({
@@ -29,11 +29,9 @@ const make = (c, isDark) =>
     warn: { backgroundColor: c.danger },
   });
 
-// Feed card: optimized 480px thumbnail only. forceLight is for the profile screen, which is always light.
-function TutorialCardBase({ item, onPress, forceLight = false }) {
-  const theme = useTheme();
-  const c = forceLight ? lightColors : theme.colors;
-  const isDark = !forceLight && theme.isDark;
+// Feed card: optimized 480px thumbnail only.
+function TutorialCardBase({ item, onPress }) {
+  const { colors: c, isDark } = useTheme();
   const s = useMemo(() => make(c, isDark), [c, isDark]);
   const hidden = item.moderationStatus === 'hidden';
   const draft = item.status === 'draft';

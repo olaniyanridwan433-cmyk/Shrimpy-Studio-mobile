@@ -3,8 +3,8 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, useWindo
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { usePaged } from '../../src/api';
-import { ArtworkTile, Chip, EmptyView, ErrorView, LoadingView } from '../../src/components';
-import { colors, fontSizes, fontWeights, spacing } from '../../src/theme';
+import { ArtworkTile, Button, Chip, EmptyView, ErrorView, LoadingView } from '../../src/components';
+import { fontSizes, fontWeights, spacing, useStyles } from '../../src/theme';
 
 const GAP = spacing.md;
 const FILTERS = [
@@ -13,6 +13,7 @@ const FILTERS = [
 ];
 
 export default function Explore() {
+  const { colors, styles } = useStyles(makeStyles);
   const router = useRouter();
   const { width } = useWindowDimensions();
   const size = Math.floor((width - spacing.lg * 2 - GAP) / 2);
@@ -43,6 +44,7 @@ export default function Explore() {
         ListHeaderComponent={
           <View>
             <Text style={styles.title}>Explore</Text>
+            <Button title="Share your artwork" onPress={() => router.push('/showcase/new')} style={styles.share} />
             <View style={styles.chips}>
               {FILTERS.map((f) => (
                 <Chip key={f.key} label={f.label} selected={filter === f.key} onPress={() => setFilter(f.key)} />
@@ -65,7 +67,8 @@ export default function Explore() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  share: { marginBottom: spacing.md },
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   row: { gap: GAP, marginBottom: GAP },

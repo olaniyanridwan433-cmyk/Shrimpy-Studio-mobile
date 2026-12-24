@@ -6,12 +6,13 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useFetch } from '../../src/api';
 import { useAuth } from '../../src/auth/AuthContext';
 import { ArtworkTile, Avatar, Card, ChallengeCard, EmptyView, ErrorView, HostCard, LoadingView, SectionHeader } from '../../src/components';
-import { colors, fontSizes, fontWeights, radii, shadows, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useStyles } from '../../src/theme';
 import { compactNumber, timeAgo, useNow } from '../../src/utils/format';
 
 const CARD_WIDTH = 290;
 
 function Highlight({ icon, value, label }) {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <View style={styles.highlight}>
       <Ionicons name={icon} size={22} color={colors.primary} />
@@ -22,6 +23,7 @@ function Highlight({ icon, value, label }) {
 }
 
 export default function Home() {
+  const { colors, styles } = useStyles(makeStyles);
   const router = useRouter();
   const { user } = useAuth();
   const now = useNow(60000);
@@ -172,7 +174,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   greeting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

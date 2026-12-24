@@ -4,11 +4,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api, useFetch, usePaged } from '../../src/api';
 import { useAuth } from '../../src/auth/AuthContext';
-import { Avatar, EmptyView, ErrorView, Img, LoadingView, StackScreen } from '../../src/components';
-import { colors, fontSizes, fontWeights, radii, spacing } from '../../src/theme';
+import { Avatar, Button, EmptyView, ErrorView, Img, LoadingView, StackScreen } from '../../src/components';
+import { fontSizes, fontWeights, radii, spacing, useStyles } from '../../src/theme';
 import { timeAgo } from '../../src/utils/format';
 
 function Comment({ item, mine, onDelete, onOpenUser }) {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <View style={styles.comment}>
       <Pressable onPress={() => onOpenUser(item.user.id)} accessibilityRole="button">
@@ -30,6 +31,7 @@ function Comment({ item, mine, onDelete, onOpenUser }) {
 }
 
 export default function ArtworkDetails() {
+  const { colors, styles } = useStyles(makeStyles);
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
@@ -99,6 +101,25 @@ export default function ArtworkDetails() {
     ]);
   }, []);
 
+  const mine = !!user && !!s && s.user.id === user.id;
+  const removeShowcase = useCallback(() => {
+    Alert.alert('Remove this artwork?', 'It will be deleted from the showcase, along with its likes and comments.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.del(`/submissions/${id}`);
+            router.back();
+          } catch (err) {
+            Alert.alert('Could not remove', err.message);
+          }
+        },
+      },
+    ]);
+  }, [id, router]);
+
   const openUser = useCallback((uid) => router.push(`/user/${uid}`), [router]);
 
   if (art.loading) return <StackScreen title="Artwork" scroll={false}><LoadingView /></StackScreen>;
@@ -137,6 +158,14 @@ export default function ArtworkDetails() {
           <Text style={styles.challengeText} numberOfLines={1}>Submitted to {s.challenge.title}</Text>
           <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
         </Pressable>
+      ) : (
+        <View style={styles.challenge}>
+          <Ionicons name="sparkles-outline" size={18} color={colors.primary} />
+          <Text style={styles.challengeText}>Community showcase</Text>
+        </View>
+      )}
+      {mine && s.isShowcase ? (
+        <Button title="Remove from showcase" variant="danger" onPress={removeShowcase} style={styles.removeBtn} />
       ) : null}
       <Text style={styles.commentsTitle}>Comments</Text>
     </View>
@@ -185,7 +214,7 @@ export default function ArtworkDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.lg },
   image: { width: '100%', height: 340, borderRadius: radii.lg, backgroundColor: colors.lavenderSoft },
@@ -208,7 +237,8 @@ const styles = StyleSheet.create({
   spin: { height: spacing.lg },
   error: { color: colors.danger, fontSize: fontSizes.xs, paddingHorizontal: spacing.lg },
   composer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background },
-  input: { flex: 1, minHeight: 44, borderRadius: radii.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.lg, color: colors.text },
+  removeBtn: { marginTop: spacing.md },
+  input: { flex: 1, minHeight: 44, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.lg, color: colors.text },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   sendOff: { opacity: 0.4 },
 });

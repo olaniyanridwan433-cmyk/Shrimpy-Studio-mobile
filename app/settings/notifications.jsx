@@ -3,7 +3,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { api } from '../../src/api';
 import { useAuth } from '../../src/auth/AuthContext';
 import { StackScreen } from '../../src/components';
-import { colors, fontSizes, fontWeights, radii, shadows, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useStyles } from '../../src/theme';
 
 const ITEMS = [
   { key: 'challenges', title: 'New challenges', sub: 'When Shrimpy publishes a challenge' },
@@ -12,6 +12,7 @@ const ITEMS = [
 ];
 
 export default function Notifications() {
+  const { colors, styles } = useStyles(makeStyles);
   const { user, setUser } = useAuth();
   const [error, setError] = useState('');
   const prefs = (user && user.notificationPrefs) || {};
@@ -54,7 +55,7 @@ export default function Notifications() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   intro: { color: colors.textMuted, fontSize: fontSizes.sm, marginBottom: spacing.lg, lineHeight: 20 },
   group: { backgroundColor: colors.surface, borderRadius: radii.lg, ...shadows.soft },
   row: { flexDirection: 'row', alignItems: 'center', padding: spacing.lg },

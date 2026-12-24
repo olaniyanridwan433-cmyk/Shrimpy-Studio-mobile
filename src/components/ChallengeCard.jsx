@@ -5,7 +5,7 @@ import Button from './Button';
 import Card from './Card';
 import Img from './Img';
 import StatusBadge from './StatusBadge';
-import { colors, fontSizes, fontWeights, spacing } from '../theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../theme';
 import { compactNumber, startsIn, timeLeft } from '../utils/format';
 
 function deadlineText(c, now) {
@@ -17,6 +17,7 @@ function deadlineText(c, now) {
 // One card for Home, the Challenges tab and anywhere else a challenge is listed.
 // The Upload button exists ONLY while the server says the challenge accepts submissions.
 function ChallengeCard({ challenge, now, onPress, onUpload, width, style }) {
+  const { colors, styles } = useStyles(makeStyles);
   const c = challenge;
   return (
     <Card
@@ -51,7 +52,7 @@ function ChallengeCard({ challenge, now, onPress, onUpload, width, style }) {
 
 export default React.memo(ChallengeCard);
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   cover: { width: '100%', height: 140 },
   badge: { position: 'absolute', top: spacing.sm, left: spacing.sm },
   body: { padding: spacing.md },

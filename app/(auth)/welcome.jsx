@@ -7,12 +7,13 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthContext';
 import { Button, Logo, TextField } from '../../src/components';
 import { TAGLINE } from '../../src/config';
-import { colors, fontSizes, fontWeights, gradients, radii, shadows, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, gradients, radii, shadows, spacing, useStyles } from '../../src/theme';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Welcome illustration built from simple shapes: no image files to download on slow connections.
 function Hero() {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <LinearGradient colors={gradients.splash} style={styles.hero}>
       <View style={[styles.blob, { top: 24, left: 28, width: 54, height: 54, backgroundColor: colors.pink }]} />
@@ -27,6 +28,7 @@ function Hero() {
 }
 
 export default function Welcome() {
+  const { colors, styles } = useStyles(makeStyles);
   const router = useRouter();
   const { requestOtp } = useAuth();
   const [email, setEmail] = useState('');
@@ -88,7 +90,7 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   scroll: { paddingBottom: spacing.xxl },

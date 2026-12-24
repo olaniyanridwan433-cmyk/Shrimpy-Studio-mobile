@@ -38,6 +38,10 @@ const make = (c) =>
     errorText: { color: c.danger, fontSize: fontSizes.sm, lineHeight: 20 },
     ok: { color: c.success, fontSize: fontSizes.sm, fontWeight: fontWeights.bold, marginBottom: spacing.sm, textAlign: 'center' },
     footer: { gap: spacing.sm, marginTop: spacing.md },
+    check: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 3 },
+    checkText: { flex: 1, fontSize: fontSizes.sm, color: c.text },
+    checkTextOff: { color: c.textMuted },
+    checkTitle: { fontSize: fontSizes.md, fontWeight: fontWeights.bold, color: c.text, marginBottom: spacing.xs },
   });
 
 let keySeed = 0;
@@ -147,10 +151,22 @@ export default function TutorialEditor() {
     ]);
   }, [touch]);
 
+  const hasThumb = !!(thumb.uri || thumb.remoteUrl);
+  const stepsOk = steps.length > 0 && steps.every((st) => st.title.trim() && st.body.trim());
+  const videoOk = !videoUrl.trim() || !!parseYouTubeUrl(videoUrl);
+  const checks = [
+    { label: 'Title', ok: !!title.trim() },
+    { label: 'Description', ok: !!description.trim() },
+    { label: 'Thumbnail image', ok: hasThumb },
+    { label: 'At least one step, each with a title and explanation', ok: stepsOk },
+    ...(videoUrl.trim() ? [{ label: 'YouTube link is valid', ok: videoOk }] : []),
+  ];
+  const allReady = checks.every((c) => c.ok);
+
   const validate = useCallback(() => {
     const e = {};
     if (!title.trim()) e.title = 'Add a title';
-    if (videoUrl.trim() && !parseYouTubeUrl(videoUrl)) e.videoUrl = 'Use a YouTube link, for example https://youtu.be/abc123XYZ_0';
+    if (videoUrl.trim() && !parseYouTubeUrl(videoUrl)) e.videoUrl = 'Use a link from youtube.com or youtu.be';
     setFieldErrors(e);
     return Object.keys(e).length === 0;
   }, [title, videoUrl]);
@@ -225,6 +241,29 @@ export default function TutorialEditor() {
       setProgress(null);
     }
   }, [saving, validate, videoUrl, title, description, category, difficulty, steps, serverId, thumb.uri, thumb.width, uploadOne]);
+
+  // Save everything (text and images), then publish. Stops with a clear message if anything is missing.
+  const publishNow = useCallback(async () => {
+    if (!allReady) {
+      Alert.alert('Not ready yet', 'Finish the items marked in the checklist, then publish.');
+      return;
+    }
+    const tid = await save();
+    if (!tid) return;
+    setSaving(true);
+    setProgress({ label: 'Publishing', fraction: 0.5 });
+    try {
+      await api.post(`/tutorials/${tid}/publish`);
+      leaving.current = true;
+      router.replace(`/tutorial/${tid}`);
+    } catch (e) {
+      const list = Array.isArray(e.details) ? e.details.filter((d) => typeof d === 'string') : [];
+      setError(list.length ? `Could not publish: ${list.join('. ')}.` : e.message || 'Could not publish. Your draft is saved.');
+    } finally {
+      setSaving(false);
+      setProgress(null);
+    }
+  }, [allReady, save, router]);
 
   const saveAndPreview = useCallback(async () => {
     const tid = await save();
@@ -326,9 +365,22 @@ export default function TutorialEditor() {
         </View>
       ) : null}
 
+      {!live ? (
+        <TCard style={{ marginTop: spacing.lg }}>
+          <Text style={s.checkTitle}>{allReady ? 'Ready to publish' : 'Before you can publish'}</Text>
+          {checks.map((c) => (
+            <View key={c.label} style={s.check} accessible accessibilityLabel={`${c.label}: ${c.ok ? 'done' : 'missing'}`}>
+              <Ionicons name={c.ok ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={c.ok ? colors.success : colors.textMuted} />
+              <Text style={[s.checkText, !c.ok && s.checkTextOff]}>{c.label}</Text>
+            </View>
+          ))}
+        </TCard>
+      ) : null}
+
       <View style={s.footer}>
         {saved && !error ? <Text style={s.ok}>Saved</Text> : null}
-        <TButton title={live ? 'Save changes' : 'Save and preview'} loading={saving} onPress={live ? async () => { const tid = await save(); if (tid) { leaving.current = true; router.back(); } } : saveAndPreview} />
+        <TButton variant={live ? 'primary' : 'outline'} title={live ? 'Save changes' : 'Save and preview'} loading={saving} onPress={live ? async () => { const tid = await save(); if (tid) { leaving.current = true; router.back(); } } : saveAndPreview} />
+        {!live ? <TButton icon="rocket-outline" title="Publish" disabled={saving || !allReady} onPress={publishNow} /> : null}
         {!live ? <TButton variant="secondary" title="Save draft" disabled={saving} onPress={save} /> : null}
       </View>
     </TScreen>

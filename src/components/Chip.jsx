@@ -1,9 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSizes, fontWeights, radii } from '../theme';
+import { fontSizes, fontWeights, radii, useStyles } from '../theme';
 
 // Filter pill used for Active / Upcoming / Past and gallery tabs.
 export default function Chip({ label, selected = false, onPress }) {
+  const { styles } = useStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -16,7 +17,7 @@ export default function Chip({ label, selected = false, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   chip: {
     paddingHorizontal: 16,
     paddingVertical: 8,

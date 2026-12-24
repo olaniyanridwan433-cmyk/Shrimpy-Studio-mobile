@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Button, StackScreen } from '../../src/components';
 import { SUPPORT_EMAIL } from '../../src/config';
-import { colors, fontSizes, fontWeights, radii, shadows, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useStyles } from '../../src/theme';
 
 const FAQ = [
   ['I did not get my code', 'Check your spam folder, then use "Resend code" on the code screen after the countdown.'],
@@ -12,6 +12,7 @@ const FAQ = [
 ];
 
 export default function Help() {
+  const { styles } = useStyles(makeStyles);
   return (
     <StackScreen title="Help and support">
       {FAQ.map(([q, a]) => (
@@ -30,7 +31,7 @@ export default function Help() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, ...shadows.soft },
   q: { fontSize: fontSizes.md, fontWeight: fontWeights.bold, color: colors.text },
   a: { fontSize: fontSizes.sm, color: colors.textMuted, marginTop: 4, lineHeight: 20 },

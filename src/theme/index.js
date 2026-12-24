@@ -1,5 +1,7 @@
 // Shrimpy Studio design tokens. Every colour, size and shadow comes from here.
-import { useColorScheme } from 'react-native';
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 export const colors = {
   primary: '#6D28D9',
@@ -66,14 +68,14 @@ export const challengeStatus = {
 export const theme = { colors, gradients, spacing, radii, fontSizes, fontWeights, shadows };
 export default theme;
 
-// ---- Light / dark for Community Tutorials ------------------------------------
-// The rest of the app keeps using the static `colors` above. Tutorial screens call useTheme(), which returns
-// the same tokens for light mode and a matching dark palette when the phone is set to dark.
+// ---- Light / dark ----------------------------------------------------------------
+// `colors` above is the light palette and stays exported for module-level uses (gradients, status colours).
+// Screens call useStyles(makeStyles) / useTheme() so they follow the Appearance setting (System, Light or Dark).
 export const lightColors = { ...colors, onPrimary: '#FFFFFF' };
 export const darkColors = {
-  primary: '#A78BFA',
-  primaryDark: '#DDD6FE',
-  violet: '#8B5CF6',
+  primary: '#8B5CF6',
+  primaryDark: '#C4B5FD',
+  violet: '#A78BFA',
   lavender: '#3B2F66',
   lavenderSoft: '#241E3D',
   pink: '#F472B6',
@@ -91,12 +93,74 @@ export const darkColors = {
   danger: '#F87171',
   dangerSoft: '#3F1717',
   white: '#FFFFFF',
-  onPrimary: '#1E1B3A',
+  onPrimary: '#FFFFFF',
 };
 
-export function useTheme() {
-  const isDark = useColorScheme() === 'dark';
-  return isDark ? DARK_THEME : LIGHT_THEME;
+const PREF_KEY = 'shrimpy_appearance';
+export const APPEARANCES = [
+  { key: 'system', label: 'System default', hint: 'Match your phone setting' },
+  { key: 'light', label: 'Light', hint: 'Always use the light theme' },
+  { key: 'dark', label: 'Dark', hint: 'Always use the dark theme' },
+];
+
+const ThemeContext = createContext({ preference: 'system', setPreference: () => {} });
+
+// Wraps the app. Loads the saved choice, then tells React Native which scheme to use so that
+// useColorScheme(), the keyboard and system dialogs all agree with it.
+export function ThemeProvider({ children }) {
+  const [preference, setPref] = useState('system');
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    SecureStore.getItemAsync(PREF_KEY)
+      .then((v) => {
+        if (!alive) return;
+        const saved = v === 'light' || v === 'dark' ? v : 'system';
+        Appearance.setColorScheme(saved === 'system' ? null : saved);
+        setPref(saved);
+      })
+      .catch(() => {})
+      .finally(() => alive && setReady(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const setPreference = useCallback((next) => {
+    const value = next === 'light' || next === 'dark' ? next : 'system';
+    Appearance.setColorScheme(value === 'system' ? null : value);
+    setPref(value);
+    SecureStore.setItemAsync(PREF_KEY, value).catch(() => {});
+  }, []);
+
+  const value = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
+  if (!ready) return null;
+  return createElement(ThemeContext.Provider, { value }, children);
 }
-const LIGHT_THEME = { isDark: false, colors: lightColors };
-const DARK_THEME = { isDark: true, colors: darkColors };
+
+const LIGHT = { isDark: false, colors: lightColors };
+const DARK = { isDark: true, colors: darkColors };
+
+export function useTheme() {
+  const scheme = useColorScheme();
+  const { preference, setPreference } = useContext(ThemeContext);
+  const base = scheme === 'dark' ? DARK : LIGHT;
+  return useMemo(() => ({ ...base, preference, setPreference }), [base, preference, setPreference]);
+}
+
+// const { colors, styles } = useStyles(makeStyles);  where makeStyles = (colors, isDark) => StyleSheet.create({...})
+export function useStyles(make) {
+  const { colors: c, isDark } = useTheme();
+  const styles = useMemo(() => make(c, isDark), [make, c, isDark]);
+  return { colors: c, styles, isDark };
+}
+
+// Status colours for challenges, per theme.
+export function getChallengeStatus(c) {
+  return {
+    active: { label: 'Active', fg: c.success, bg: c.successSoft },
+    upcoming: { label: 'Upcoming', fg: c.warning, bg: c.warningSoft },
+    past: { label: 'Ended', fg: c.textMuted, bg: c.lavenderSoft },
+  };
+}

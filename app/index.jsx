@@ -5,12 +5,13 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../src/auth/AuthContext';
 import { Button, Logo } from '../src/components';
 import { TAGLINE } from '../src/config';
-import { colors, fontSizes, fontWeights, gradients } from '../src/theme';
+import { fontSizes, fontWeights, gradients, useStyles } from '../src/theme';
 
 const MIN_SPLASH_MS = 1400;
 
 // Splash: shows the brand while AuthContext checks the stored session, then routes on the result.
 export default function Splash() {
+  const { styles } = useStyles(makeStyles);
   const router = useRouter();
   const { status, bootError, retryBoot } = useAuth();
   const pulse = useRef(new Animated.Value(0)).current;
@@ -60,7 +61,7 @@ export default function Splash() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   fill: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   logo: { marginBottom: 20 },

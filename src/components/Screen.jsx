@@ -1,11 +1,12 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fontSizes, fontWeights, spacing } from '../theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../theme';
 
 // Standard page wrapper. Use scroll={false} when the page owns a FlatList,
 // because nesting a FlatList inside a ScrollView breaks virtualisation.
 export default function Screen({ title, subtitle, children, scroll = true, style }) {
+  const { styles } = useStyles(makeStyles);
   const header = title ? (
     <View style={styles.header}>
       <Text style={styles.title}>{title}</Text>
@@ -33,7 +34,7 @@ export default function Screen({ title, subtitle, children, scroll = true, style
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },

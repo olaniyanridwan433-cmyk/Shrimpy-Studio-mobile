@@ -4,12 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useFetch, usePaged } from '../../src/api';
 import { ArtworkTile, Button, EmptyView, ErrorView, Img, LoadingView, SectionHeader, StackScreen, StatusBadge } from '../../src/components';
-import { colors, fontSizes, fontWeights, radii, shadows, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useStyles } from '../../src/theme';
 import { compactNumber, formatDateTime, startsIn, timeLeft, useNow } from '../../src/utils/format';
 
 const GAP = spacing.md;
 
 function InfoRow({ icon, label, value, strong }) {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <View style={styles.infoRow}>
       <Ionicons name={icon} size={18} color={colors.primary} />
@@ -20,6 +21,7 @@ function InfoRow({ icon, label, value, strong }) {
 }
 
 export default function ChallengeDetails() {
+  const { colors, styles } = useStyles(makeStyles);
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -169,7 +171,7 @@ export default function ChallengeDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xl },
   row: { gap: GAP, marginBottom: GAP },
   cover: { width: '100%', height: 200, borderRadius: radii.lg },

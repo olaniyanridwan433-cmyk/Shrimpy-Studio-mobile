@@ -2,10 +2,11 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Img from './Img';
-import { colors, fontSizes, fontWeights, radii, shadows, spacing } from '../theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useStyles } from '../theme';
 
 // Square artwork tile for grids (Explore, challenge submissions, profiles).
 function ArtworkTileBase({ item, size, onPress, showCreator = true }) {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <Pressable
       onPress={() => onPress(item)}
@@ -36,7 +37,7 @@ function ArtworkTileBase({ item, size, onPress, showCreator = true }) {
 }
 export const ArtworkTile = React.memo(ArtworkTileBase);
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   tile: { backgroundColor: colors.surface, borderRadius: radii.md, overflow: 'hidden', ...shadows.soft },
   pressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
   caption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.sm, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: 6 },

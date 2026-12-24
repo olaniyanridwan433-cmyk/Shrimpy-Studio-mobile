@@ -6,12 +6,13 @@ import Chip from './Chip';
 import { ErrorView, EmptyView, LoadingView } from './StateViews';
 import { ArtworkTile } from './Tiles';
 import TutorialCard from '../tutorials/TutorialCard';
-import { colors, fontSizes, fontWeights, spacing } from '../theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../theme';
 import { compactNumber, formatDate } from '../utils/format';
 
 const GAP = spacing.md;
 
 function Stat({ label, value }) {
+  const { styles } = useStyles(makeStyles);
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue}>{value}</Text>
@@ -21,7 +22,8 @@ function Stat({ label, value }) {
 }
 
 // Shared by the Profile tab (own=true) and user/[id]. `artworks` and `tutorials` are usePaged results.
-export default function ProfileView({ user, stats, own = false, artworks, tutorials, onOpenArtwork, onOpenTutorial, onEdit, onSettings }) {
+export default function ProfileView({ user, stats, own = false, artworks, tutorials, onOpenArtwork, onOpenTutorial, onEdit, onSettings, onShare }) {
+  const { colors, styles } = useStyles(makeStyles);
   const { width } = useWindowDimensions();
   const size = Math.floor((width - spacing.lg * 2 - GAP) / 2);
   const [tab, setTab] = useState('art');
@@ -37,7 +39,7 @@ export default function ProfileView({ user, stats, own = false, artworks, tutori
       tab === 'art' ? (
         <ArtworkTile item={item} size={size} onPress={onOpenArtwork} showCreator={false} />
       ) : (
-        <TutorialCard item={item} onPress={onOpenTutorial} forceLight />
+        <TutorialCard item={item} onPress={onOpenTutorial} />
       ),
     [tab, size, onOpenArtwork, onOpenTutorial]
   );
@@ -58,9 +60,12 @@ export default function ProfileView({ user, stats, own = false, artworks, tutori
         </View>
 
         {own ? (
-          <View style={styles.actions}>
-            <Button title="Edit profile" onPress={onEdit} style={styles.actionBtn} />
-            <Button title="Settings" variant="secondary" onPress={onSettings} style={styles.actionBtn} />
+          <View style={styles.actionsCol}>
+            <View style={styles.actions}>
+              <Button title="Edit profile" onPress={onEdit} style={styles.actionBtn} />
+              <Button title="Settings" variant="secondary" onPress={onSettings} style={styles.actionBtn} />
+            </View>
+            <Button title="Share artwork" variant="outline" onPress={onShare} />
           </View>
         ) : null}
 
@@ -70,7 +75,7 @@ export default function ProfileView({ user, stats, own = false, artworks, tutori
         </View>
       </View>
     ),
-    [user, stats, own, artworks.total, tab, onEdit, onSettings]
+    [user, stats, own, artworks.total, tab, onEdit, onSettings, onShare]
   );
 
   let empty = null;
@@ -108,7 +113,7 @@ export default function ProfileView({ user, stats, own = false, artworks, tutori
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
   row: { gap: GAP, marginBottom: GAP },
   header: { alignItems: 'center', paddingTop: spacing.lg, paddingBottom: spacing.md },
@@ -120,7 +125,8 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center' },
   statValue: { fontSize: fontSizes.lg, fontWeight: fontWeights.heavy, color: colors.primary },
   statLabel: { fontSize: fontSizes.xs, color: colors.textMuted, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch', marginTop: spacing.md },
+  actionsCol: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },
+  actions: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
   actionBtn: { flex: 1 },
   tabs: { flexDirection: 'row', alignSelf: 'flex-start', marginTop: spacing.lg, marginBottom: spacing.sm },
   footer: { height: spacing.xl, marginTop: spacing.md },

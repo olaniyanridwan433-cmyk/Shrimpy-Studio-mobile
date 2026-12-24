@@ -3,15 +3,17 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { useRouter } from 'expo-router';
 import { useFetch } from '../src/api';
 import { Avatar, Card, EmptyView, ErrorView, Img, LoadingView, SectionHeader, StackScreen } from '../src/components';
-import { colors, fontSizes, fontWeights, spacing } from '../src/theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../src/theme';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 function Rank({ n }) {
+  const { styles } = useStyles(makeStyles);
   return <Text style={styles.rank}>{n <= 3 ? MEDALS[n - 1] : n}</Text>;
 }
 
 export default function Leaderboard() {
+  const { colors, styles } = useStyles(makeStyles);
   const router = useRouter();
   const lb = useFetch('/leaderboard', { type: 'artists' });
   const d = lb.data;
@@ -60,7 +62,7 @@ export default function Leaderboard() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
   rank: { width: 30, textAlign: 'center', fontSize: fontSizes.lg, fontWeight: fontWeights.heavy, color: colors.textMuted },

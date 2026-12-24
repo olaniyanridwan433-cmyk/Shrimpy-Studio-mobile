@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
+import { fontSizes, fontWeights, radii, spacing, useStyles } from '../theme';
 
 export default function TextField({
   label,
@@ -11,6 +11,7 @@ export default function TextField({
   inputStyle,
   ...inputProps
 }) {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <View style={[styles.wrap, style]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -32,7 +33,7 @@ export default function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
   label: {
     fontSize: fontSizes.sm,
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: spacing.lg,
     fontSize: fontSizes.md,
     color: colors.text,

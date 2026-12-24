@@ -3,9 +3,10 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { api } from '../../src/api';
 import { useAuth } from '../../src/auth/AuthContext';
 import { Button, StackScreen } from '../../src/components';
-import { colors, fontSizes, fontWeights, radii, shadows, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, shadows, spacing, useStyles } from '../../src/theme';
 
 export default function Privacy() {
+  const { styles } = useStyles(makeStyles);
   const { logout } = useAuth();
   const [busy, setBusy] = useState(false);
 
@@ -56,7 +57,7 @@ export default function Privacy() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, ...shadows.soft },
   h: { fontSize: fontSizes.md, fontWeight: fontWeights.bold, color: colors.text, marginBottom: spacing.xs },
   p: { fontSize: fontSizes.sm, color: colors.textMuted, lineHeight: 20 },

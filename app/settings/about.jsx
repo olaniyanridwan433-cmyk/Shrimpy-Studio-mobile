@@ -3,9 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Logo, StackScreen } from '../../src/components';
 import { TAGLINE } from '../../src/config';
-import { colors, fontSizes, fontWeights, radii, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, spacing, useStyles } from '../../src/theme';
 
 export default function About() {
+  const { styles } = useStyles(makeStyles);
   const version = (Constants.expoConfig && Constants.expoConfig.version) || '0.1.0';
   return (
     <StackScreen title="App info">
@@ -22,7 +23,7 @@ export default function About() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   hero: { alignItems: 'center', marginVertical: spacing.xl },
   name: { fontSize: fontSizes.xl, fontWeight: fontWeights.heavy, color: colors.text, marginTop: spacing.md },
   tag: { color: colors.textMuted, marginTop: 4 },

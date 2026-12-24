@@ -1,9 +1,10 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Button from './Button';
-import { colors, fontSizes, fontWeights, spacing } from '../theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../theme';
 
 export function LoadingView({ label = 'Loading...' }) {
+  const { colors, styles } = useStyles(makeStyles);
   return (
     <View style={styles.center} accessibilityLiveRegion="polite">
       <ActivityIndicator size="large" color={colors.primary} />
@@ -13,6 +14,7 @@ export function LoadingView({ label = 'Loading...' }) {
 }
 
 export function ErrorView({ message = 'Something went wrong.', onRetry }) {
+  const { styles } = useStyles(makeStyles);
   return (
     <View style={styles.center}>
       <Text style={styles.heading}>Oops</Text>
@@ -23,6 +25,7 @@ export function ErrorView({ message = 'Something went wrong.', onRetry }) {
 }
 
 export function EmptyView({ title = 'Nothing here yet', message }) {
+  const { styles } = useStyles(makeStyles);
   return (
     <View style={styles.center}>
       <Text style={styles.heading}>{title}</Text>
@@ -31,7 +34,7 @@ export function EmptyView({ title = 'Nothing here yet', message }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   heading: { fontSize: fontSizes.lg, fontWeight: fontWeights.bold, color: colors.text, marginBottom: spacing.xs },
   muted: { fontSize: fontSizes.sm, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },

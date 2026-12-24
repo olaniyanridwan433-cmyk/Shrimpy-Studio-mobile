@@ -1,13 +1,14 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { HOST_BIO, HOST_NAME } from '../config';
-import { colors, fontSizes, fontWeights, spacing } from '../theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../theme';
 import Card from './Card';
 
 // Bundled with the app: replace assets/shrimpy.png with the real photo and rebuild.
 const PHOTO = require('../../assets/shrimpy.png');
 
 export default function HostCard({ style }) {
+  const { styles } = useStyles(makeStyles);
   return (
     <Card style={[styles.row, style]}>
       <Image source={PHOTO} style={styles.photo} accessibilityLabel={`${HOST_NAME}'s photo`} />
@@ -20,7 +21,7 @@ export default function HostCard({ style }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   photo: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.lavenderSoft },
   text: { flex: 1 },

@@ -5,12 +5,13 @@ import { api } from '../../src/api';
 import { useAuth } from '../../src/auth/AuthContext';
 import { Avatar, Button, StackScreen, TextField } from '../../src/components';
 import { AVATAR_MAX_WIDTH } from '../../src/config';
-import { colors, fontSizes, fontWeights, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, spacing, useStyles } from '../../src/theme';
 import { appendFile, compressImage, pickImage } from '../../src/utils/images';
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
 export default function EditProfile() {
+  const { styles } = useStyles(makeStyles);
   const router = useRouter();
   const { user, setUser } = useAuth();
   const [username, setUsername] = useState(user ? user.username : '');
@@ -71,7 +72,7 @@ export default function EditProfile() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   photo: { alignItems: 'center', marginBottom: spacing.xl, gap: spacing.sm },
   link: { color: colors.primary, fontWeight: fontWeights.bold, fontSize: fontSizes.sm },
   error: { color: colors.danger, fontSize: fontSizes.sm, marginBottom: spacing.md },

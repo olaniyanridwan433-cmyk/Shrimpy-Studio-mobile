@@ -1,7 +1,7 @@
 import React from 'react';
-import { Tabs, useSegments } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, fontWeights, useTheme } from '../../src/theme';
+import { fontWeights, useTheme } from '../../src/theme';
 
 // Five bottom tabs, matching the reference mockup:
 // Home, Challenges, Tutorials (Community Tutorials), Explore, Profile.
@@ -14,20 +14,16 @@ const TABS = [
 ];
 
 export default function TabsLayout() {
-  // Only the Tutorials tab follows the phone's dark setting, so the bar under it matches that screen.
-  const theme = useTheme();
-  const segments = useSegments();
-  const themed = segments[1] === 'tutorials' && theme.isDark;
-  const bar = themed ? theme.colors : colors;
+  const { colors } = useTheme();
   return (
     <Tabs
       initialRouteName="home"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: bar.primary,
-        tabBarInactiveTintColor: bar.textMuted,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: fontWeights.medium },
-        tabBarStyle: { backgroundColor: themed ? bar.surface : colors.white, borderTopColor: bar.border, height: 62, paddingBottom: 6 },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 62, paddingBottom: 6 },
         // Unmount inactive tabs' heavy content to keep memory low on 2GB phones.
         lazy: true,
       }}

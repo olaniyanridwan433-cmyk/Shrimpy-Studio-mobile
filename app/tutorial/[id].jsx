@@ -242,12 +242,12 @@ export default function TutorialDetail() {
         </TCard>
       ) : null}
 
-      {t.videoId ? (
+      {t.videoUrl ? (
         <>
           <Text style={s.section} accessibilityRole="header">Watch the video</Text>
           <Pressable onPress={openVideo} style={s.video} accessibilityRole="button" accessibilityLabel="Watch the video on YouTube">
             <View>
-              <Img uri={youtubeThumb(t.videoId)} style={s.videoImg} />
+              {t.videoId ? <Img uri={youtubeThumb(t.videoId)} style={s.videoImg} /> : <View style={[s.videoImg, { backgroundColor: '#000' }]} />}
               <View style={s.play}><View style={s.playDot}><Ionicons name="play" size={30} color="#FFFFFF" /></View></View>
             </View>
             <View style={s.videoText}>

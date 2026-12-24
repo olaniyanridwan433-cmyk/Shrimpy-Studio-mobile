@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, shadows, spacing } from '../theme';
+import { radii, shadows, spacing, useStyles } from '../theme';
 
 export default function Card({ children, onPress, style, padded = true }) {
+  const { styles } = useStyles(makeStyles);
   const body = [styles.card, padded && styles.padded, style];
   if (onPress) {
     return (
@@ -18,7 +19,7 @@ export default function Card({ children, onPress, style, padded = true }) {
   return <View style={body}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,

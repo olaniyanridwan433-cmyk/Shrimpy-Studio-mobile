@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api, useFetch } from '../../src/api';
 import { Button, ErrorView, Img, LoadingView, StackScreen, TextField } from '../../src/components';
 import { AVATAR_MAX_WIDTH, UPLOAD_JPEG_QUALITY, UPLOAD_MAX_WIDTH } from '../../src/config';
-import { colors, fontSizes, fontWeights, radii, spacing } from '../../src/theme';
+import { fontSizes, fontWeights, radii, spacing, useStyles } from '../../src/theme';
 import { appendFile, compressImage, pickImage } from '../../src/utils/images';
 
 void AVATAR_MAX_WIDTH;
@@ -18,6 +18,7 @@ const ERRORS = {
 };
 
 export default function Submit() {
+  const { colors, styles } = useStyles(makeStyles);
   const { challengeId } = useLocalSearchParams();
   const router = useRouter();
   const ch = useFetch(`/challenges/${challengeId}`);
@@ -143,7 +144,7 @@ export default function Submit() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   challenge: { fontSize: fontSizes.lg, fontWeight: fontWeights.heavy, color: colors.text, marginBottom: spacing.lg },
   pick: { minHeight: 180, borderStyle: 'dashed', marginBottom: spacing.lg, borderRadius: radii.lg },
   preview: { width: '100%', height: 280, borderRadius: radii.lg, backgroundColor: colors.lavenderSoft },

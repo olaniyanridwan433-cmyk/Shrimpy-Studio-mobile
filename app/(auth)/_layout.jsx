@@ -1,9 +1,10 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import { colors } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 
 // Auth group: welcome (email entry) -> otp (code verification).
 export default function AuthLayout() {
+  const { colors } = useTheme();
   return (
     <Stack
       screenOptions={{
