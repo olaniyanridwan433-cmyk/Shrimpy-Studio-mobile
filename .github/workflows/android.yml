@@ -15,6 +15,10 @@ jobs:
     name: Build Production APK
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: mobile
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,10 +29,24 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Install EAS CLI
-        run: npm install --global eas-cli
+      - name: Align Expo dependencies
+        run: npx expo install --fix
+
+      - name: Check installed native dependencies
+        run: |
+          npm ls expo react react-native
+          npm ls expo-modules-core react-native-worklets || true
+
+      - name: Check Expo configuration
+        run: npx expo config --type public
+
+      - name: Run Expo Doctor
+        run: npx expo-doctor
+
+      - name: Run project tests
+        run: npm test
 
       - name: Setup Expo authentication
         uses: expo/expo-github-action@v8
@@ -42,14 +60,12 @@ jobs:
       - name: Verify EAS project
         run: eas project:info
 
-      - name: Validate Expo configuration
-        run: npx expo config --type public
-
       - name: Build Android APK
         run: |
           eas build \
             --platform android \
             --profile production-apk \
+            --clear-cache \
             --non-interactive \
             --wait
 
@@ -79,5 +95,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Shrimpy-Studio-Production-APK
-          path: Shrimpy-Studio.apk
+          path: mobile/Shrimpy-Studio.apk
           retention-days: 14
