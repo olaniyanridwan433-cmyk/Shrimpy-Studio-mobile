@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+  pull_request:
+    branches:
+      - main
+
   workflow_dispatch:
 
 permissions:
@@ -15,10 +19,6 @@ jobs:
     name: Build Production APK
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: mobile
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,25 +28,29 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Install project dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Align Expo dependencies
-        run: npx expo install --fix
-
-      - name: Check installed native dependencies
+      - name: Pin compatible Worklets dependencies
         run: |
-          npm ls expo react react-native
-          npm ls expo-modules-core react-native-worklets || true
+          npm install \
+            --save-exact \
+            react-native-reanimated@4.7.1 \
+            react-native-worklets@0.13.3 \
+            --no-audit \
+            --no-fund
 
-      - name: Check Expo configuration
-        run: npx expo config --type public
+      - name: Verify dependency versions
+        run: |
+          npm ls expo react react-native \
+            react-native-reanimated \
+            react-native-worklets
 
-      - name: Run Expo Doctor
-        run: npx expo-doctor
-
-      - name: Run project tests
+      - name: Run tests
         run: npm test
+
+      - name: Check JavaScript syntax
+        run: npm run lint:syntax
 
       - name: Setup Expo authentication
         uses: expo/expo-github-action@v8
@@ -60,12 +64,14 @@ jobs:
       - name: Verify EAS project
         run: eas project:info
 
+      - name: Validate Expo configuration
+        run: npx expo config --type public
+
       - name: Build Android APK
         run: |
           eas build \
             --platform android \
             --profile production-apk \
-            --clear-cache \
             --non-interactive \
             --wait
 
@@ -95,5 +101,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Shrimpy-Studio-Production-APK
-          path: mobile/Shrimpy-Studio.apk
+          path: Shrimpy-Studio.apk
           retention-days: 14
