@@ -1,0 +1,44 @@
+name: Expo Go (tunnel)
+
+# Starts the Metro dev server on a GitHub runner and exposes it through an Expo tunnel,
+# so you can open the app in Expo Go from anywhere. Run it from the Actions tab, then open
+# the run log and scan the QR code or copy the exp:// link into Expo Go.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to keep the server running (max 330)
+        default: '60'
+      app_dir:
+        description: Folder that holds the mobile app
+        default: mobile
+
+jobs:
+  expo-go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }} # optional, only needed if you want it tied to your Expo account
+    defaults:
+      run:
+        working-directory: ${{ inputs.app_dir }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm install --no-save @expo/ngrok
+
+      - name: Start Expo Go tunnel
+        run: |
+          MIN="${{ inputs.minutes }}"
+          if [ "$MIN" -gt 330 ] 2>/dev/null; then MIN=330; fi
+          echo "Expo will run for $MIN minutes. Scan the QR code below with Expo Go."
+          timeout "${MIN}m" npx expo start --tunnel --go --clear || [ $? -eq 124 ]
