@@ -8,7 +8,7 @@ on:
     inputs:
       minutes:
         description: How long to keep the server running (max 330)
-        default: '60'
+        default: "60"
       app_dir:
         description: Folder that holds the mobile app
         default: mobile
@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 345
     env:
-      CI: '1'
-      EXPO_NO_TELEMETRY: '1'
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }} # optional, only needed if you want it tied to your Expo account
     defaults:
       run:
@@ -31,10 +31,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-          npm install --no-save @expo/ngrok
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
 
       - name: Start Expo Go tunnel
         run: |
